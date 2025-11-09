@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>WS</groupId>
+  <artifactId>WS</artifactId>
+  <version>1.0-SNAPSHOT</version>
+  <packaging>jar</packaging>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+    <exec.mainClass>WS.WS</exec.mainClass>
+  </properties>
+
+  <dependencies>
+    <!-- ✅ Runtime JAX-WS cho JDK 11+ -->
+    <dependency>
+      <groupId>com.sun.xml.ws</groupId>
+      <artifactId>jaxws-rt</artifactId>
+      <version>4.0.2</version>
+    </dependency>
+
+    <!-- ✅ JAXB runtime (cần cho Data Binding) -->
+    <dependency>
+      <groupId>org.glassfish.jaxb</groupId>
+      <artifactId>jaxb-runtime</artifactId>
+      <version>4.0.5</version>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <resources>
+      <resource>
+        <targetPath>META-INF</targetPath>
+        <directory>src</directory>
+        <includes>
+          <include>jax-ws-catalog.xml</include>
+          <include>wsdl/**</include>
+        </includes>
+      </resource>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+    </resources>
+
+    <plugins>
+      <!-- ✅ Plugin wsimport hiện đại -->
+      <plugin>
+        <groupId>com.sun.xml.ws</groupId>
+        <artifactId>jaxws-maven-plugin</artifactId>
+        <version>4.0.2</version>
+        <executions>
+          <execution>
+            <id>wsimport-generate</id>
+            <phase>generate-sources</phase>
+            <goals>
+              <goal>wsimport</goal>
+            </goals>
+            <configuration>
+              <wsdlFiles>
+                <!-- ⚠️ Đường dẫn tuyệt đối hóa -->
+                <wsdlFile>${project.basedir}/src/wsdl/203.162.10.109_8080/JNPWS/DataService.wsdl</wsdlFile>
+              </wsdlFiles>
+
+              <!-- ✅ Package bạn muốn -->
+              <packageName>WS</packageName>
+
+              <!-- ✅ Thêm VM args để JDK 17 chạy được -->
+              <vmArgs>
+                <vmArg>--add-opens=java.base/java.lang=ALL-UNNAMED</vmArg>
+                <vmArg>-Djavax.xml.accessExternalSchema=all</vmArg>
+              </vmArgs>
+
+              <wsdlLocation>http://203.162.10.109:8080/JNPWS/DataService?wsdl</wsdlLocation>
+              <staleFile>${project.build.directory}/jaxws/stale/DataService.stale</staleFile>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- ✅ Compiler plugin -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.11.0</version>
+        <configuration>
+          <release>${maven.compiler.release}</release>
+        </configuration>
+      </plugin>
+
+      <!-- ✅ Plugin để chạy trực tiếp class main -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <version>3.1.0</version>
+        <configuration>
+          <mainClass>${exec.mainClass}</mainClass>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>
